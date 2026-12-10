@@ -21,6 +21,8 @@ import tn.esprit.autoloc.autolocapi.domain.Client;
 import tn.esprit.autoloc.autolocapi.mapper.ClientMapper;
 import tn.esprit.autoloc.autolocapi.web.dto.ClientDto;
 import tn.esprit.autoloc.autolocapi.service.IClientService;
+import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
+import tn.esprit.autoloc.autolocapi.mapper.ContratMapper;
 
 @Tag(name = "Clients", description = "Gestion des clients")
 @RestController
@@ -30,6 +32,16 @@ public class ClientController {
 
     private final IClientService clientService;
     private final ClientMapper apiMapper;
+    private final IContratRepository contratRepository;
+    private final ContratMapper contratMapper;
+
+    @GetMapping("/recherche/contrats")
+    public List<tn.esprit.autoloc.autolocapi.web.dto.ContratDTO> contratsParNomPrenom(
+            @org.springframework.web.bind.annotation.RequestParam String nom,
+            @org.springframework.web.bind.annotation.RequestParam String prenom) {
+        return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom)
+                .stream().map(contratMapper::toDto).toList();
+    }
 
     @Operation(summary = "Lister les clients")
     @ApiResponse(responseCode = "200", description = "Liste des clients")

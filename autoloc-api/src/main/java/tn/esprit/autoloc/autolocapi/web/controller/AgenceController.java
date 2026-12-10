@@ -21,6 +21,8 @@ import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.mapper.AgenceMapper;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceDto;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
+import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import java.math.BigDecimal;
 
 @Tag(name = "Agences", description = "Gestion des agences de location")
 @RestController
@@ -30,6 +32,13 @@ public class AgenceController {
 
     private final IAgenceService agenceService;
     private final AgenceMapper apiMapper;
+    private final IAgenceRepository agenceRepository;
+
+    @GetMapping("/recherche/contrats/montant-superieur")
+    public List<AgenceDto> agencesAvecContratSuperieur(@org.springframework.web.bind.annotation.RequestParam BigDecimal montant) {
+        return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant)
+                .stream().map(apiMapper::toDto).toList();
+    }
 
     @Operation(summary = "Lister les agences")
     @ApiResponse(responseCode = "200", description = "Liste des agences")

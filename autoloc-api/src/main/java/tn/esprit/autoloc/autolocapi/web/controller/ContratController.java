@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
 
 @Tag(name = "Contrats", description = "Gestion des contrats de location")
 @RestController
@@ -33,6 +34,24 @@ public class ContratController {
 
     private final IContratService contratService;
     private final ContratMapper apiMapper;
+    private final IContratRepository contratRepository;
+
+    @GetMapping("/recherche/chiffre-affaires-par-agence")
+    public List<IContratRepository.ChiffreAffairesAgence> chiffreAffairesParAgence() {
+        return contratRepository.chiffreAffairesParAgence();
+    }
+
+    @GetMapping("/recherche/echeance")
+    public List<ContratDTO> echeanceSousNHeures(@RequestParam long heures) {
+        if (heures < 0) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Le nombre d'heures doit être positif");
+        }
+        LocalDate debut = LocalDate.now();
+        LocalDate fin = debut.plusDays((heures + 23) / 24);
+        return contratRepository.findContratsEcheanceEntreHeures(debut, fin)
+                .stream().map(apiMapper::toDto).toList();
+    }
 
     @Operation(summary = "Lister les contrats")
     @ApiResponse(responseCode = "200", description = "Liste des contrats")

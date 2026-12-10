@@ -15,6 +15,9 @@ import tn.esprit.autoloc.autolocapi.web.dto.ReservationRequestDTO;
 import tn.esprit.autoloc.autolocapi.service.IReservationService;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationWithContratRequestDTO;
+import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
+import org.springframework.data.domain.PageRequest;
+import java.time.LocalDate;
 
 @Tag(name = "Réservations", description = "Gestion des réservations de véhicules")
 @RestController
@@ -24,6 +27,21 @@ public class ReservationController {
 
     private final IReservationService reservationService;
     private final ReservationMapper reservationMapper;
+    private final IReservationRepository reservationRepository;
+
+    @GetMapping("/recherche/client/{clientId}/vehicule/{vehiculeId}")
+    public List<ReservationResponseDTO> rechercherParClientVehiculeEtDates(
+            @PathVariable Long clientId, @PathVariable Long vehiculeId,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate debut,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate fin) {
+        return reservationRepository.findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                clientId, vehiculeId, debut, fin).stream().map(reservationMapper::toResponse).toList();
+    }
+
+    @GetMapping("/recherche/top-clients")
+    public List<IReservationRepository.ClientReservationCount> topClients() {
+        return reservationRepository.topClientsParReservations(PageRequest.of(0, 5));
+    }
 
     @Operation(summary = "Lister les réservations")
     @ApiResponse(responseCode = "200", description = "Liste des réservations")

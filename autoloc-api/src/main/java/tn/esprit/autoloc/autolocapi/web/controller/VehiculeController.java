@@ -21,6 +21,9 @@ import tn.esprit.autoloc.autolocapi.mapper.VehiculeMapper;
 import tn.esprit.autoloc.autolocapi.service.IVehiculeService;
 import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDto;
 import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
+import java.time.LocalDate;
 
 @Tag(name = "Véhicules", description = "Gestion des véhicules de la flotte")
 @RestController
@@ -30,6 +33,16 @@ public class VehiculeController {
 
     private final IVehiculeService vehiculeService;
     private final VehiculeMapper apiMapper;
+    private final IVehiculeRepository vehiculeRepository;
+
+    @GetMapping("/recherche/disponibles")
+    public List<VehiculeDto> rechercherDisponibles(
+            @RequestParam String ville, @RequestParam CategorieVehicule categorie,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate debut,
+            @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate fin) {
+        return vehiculeRepository.findDisponibles(ville, categorie, debut, fin)
+                .stream().map(apiMapper::toDto).toList();
+    }
 
     @Operation(summary = "Lister les véhicules")
     @ApiResponse(responseCode = "200", description = "Liste des véhicules")
